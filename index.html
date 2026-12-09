@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Series Library</title>
+<meta name="description" content="Catálogo pessoal de séries de TV: pesquise no TMDB, salve para assistir mais tarde e registre quando assistiu.">
+<meta name="theme-color" content="#f6f2ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Séries">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237b2d3b'/%3E%3Crect x='14' y='22' width='36' height='26' rx='5' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24 13l8 8 8-8' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: diário pessoal de séries — calmo, caloroso, organizado
+   IDEA: uma estante de pôsteres + um caderno com datas
+   COLOUR: papel claro, vinho como acento, verde (assistidas), azul (quero assistir), rosa e terra de apoio
+   TYPE: Fraunces nos títulos, Manrope no texto */
+:root{
+  --bg:#f6f2ec;--paper:#fffdf9;--line:#e6ddd1;--ink:#2a2420;--muted:#6c6259;
+  --wine:#7b2d3b;--wine-soft:#f4e4e5;--rose:#c48b8d;--rose-soft:#f6e9e8;
+  --green:#4c6b4f;--green-soft:#e4ece1;--blue:#3d6a87;--blue-soft:#e1eaf1;
+  --earth:#9c6540;--earth-soft:#f1e5da;
+  --r:14px;--rs:10px;--shadow:0 1px 2px rgba(42,36,32,.06),0 8px 22px -10px rgba(42,36,32,.22);
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:900px){body{padding-bottom:0}}
+
+/* Cabeçalho e navegação */
+.top{position:sticky;top:0;z-index:20;background:rgba(246,242,236,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--serif);font-size:20px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--wine);display:grid;place-items:center;color:#fff}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav a{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;white-space:nowrap}
+.nav a[aria-current=page]{background:var(--ink);color:var(--paper)}
+.nav a:hover:not([aria-current]){background:var(--paper);color:var(--ink)}
+.nav .s{display:none}
+.sync{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);white-space:nowrap;min-height:38px}
+.sync.on{color:var(--green);border-color:#cddbc9}
+.sync .ico{width:17px;height:17px}
+@media(max-width:899px){
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  .nav{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--paper);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:30}
+  .nav a{flex:1;flex-direction:column;gap:2px;font-size:11.5px;padding:6px 2px;border-radius:12px;min-height:54px;justify-content:center}
+  .nav a[aria-current=page]{background:var(--wine-soft);color:var(--wine)}
+  .nav .l{display:none}.nav .s{display:inline}
+  .sync{margin-left:auto}
+}
+@media(max-width:380px){.brand span{display:none}}
+
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 56px}
+h1{font-family:var(--serif);font-weight:650;font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:600;font-size:23px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.view[hidden]{display:none}
+.muted{color:var(--muted)}
+
+/* Botões, campos, chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--rs);border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);transition:background .15s,border-color .15s}
+.btn:hover{border-color:#cbbcaa}
+.btn.pri{background:var(--wine);border-color:var(--wine);color:#fff}.btn.pri:hover{background:#68242f}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}.btn.green:hover{background:#3f5a42}
+.btn.danger{color:var(--wine);border-color:#e6c8cb;background:var(--wine-soft)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn .ico{width:18px;height:18px}
+.field{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--rs);padding:0 12px;color:var(--muted)}
+.field:focus-within{border-color:var(--blue);background:#fff}
+.field input{border:0;background:none;outline:0;height:46px;width:100%;font-size:16px;color:var(--ink)}
+.sel{height:46px;border:1px solid var(--line);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c6259' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/16px;border-radius:var(--rs);padding:0 34px 0 12px;font-size:16px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--earth-soft);color:#7a4f31;white-space:nowrap;line-height:1.4}
+.chip .ico{width:14px;height:14px;stroke-width:2.2}
+.chip.g{background:var(--green-soft);color:var(--green)}.chip.b{background:var(--blue-soft);color:var(--blue)}.chip.w{background:var(--wine-soft);color:var(--wine)}.chip.r{background:var(--rose-soft);color:#93585c}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.end{justify-content:flex-end}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:var(--blue-soft);color:#2b5068;font-size:14.5px;margin:0 0 20px}
+.notice.err{background:var(--wine-soft);color:var(--wine)}
+.notice p{margin:0 0 8px}.notice p:last-child{margin:0}
+.notice .ico{margin-top:2px}
+.empty{text-align:center;padding:44px 20px;border:1.5px dashed #ddd1c2;border-radius:var(--r);color:var(--muted);background:rgba(255,253,249,.6)}
+.empty .ico{width:34px;height:34px;color:var(--rose)}
+.empty h3{font-family:var(--serif);color:var(--ink);font-size:21px;font-weight:600;margin:8px 0 4px}
+.empty p{margin:0 auto 16px;max-width:46ch}
+
+/* Pôster */
+.poster{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,var(--earth-soft),var(--rose-soft));border:0;padding:0;cursor:pointer}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+button.poster:hover img{transform:scale(1.035)}
+.poster .ph{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;font-family:var(--serif);font-size:14px;line-height:1.2;color:#7a4f31}
+.poster .badge{position:absolute;top:7px;left:7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.poster .badge .ico{width:15px;height:15px;stroke-width:2.4}
+.badge.g{background:var(--green)}.badge.b{background:var(--blue)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5 9.5 17 4 11.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="m8 2.5 4 4 4-4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 11 3.75 3.75 0 0 0 7 18.5z"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#inicio"><span class="logo"><svg class="ico"><use href="#i-tv"/></svg></span><span>My Series Library</span></a>
+  <nav class="nav" aria-label="Seções">
+    <a href="#inicio" data-v="inicio"><svg class="ico"><use href="#i-home"/></svg><span class="l">Início</span><span class="s">Início</span></a>
+    <a href="#buscar" data-v="buscar"><svg class="ico"><use href="#i-search"/></svg><span class="l">Buscar</span><span class="s">Buscar</span></a>
+    <a href="#quero" data-v="quero"><svg class="ico"><use href="#i-bookmark"/></svg><span class="l">Quero assistir</span><span class="s">Quero ver</span></a>
+    <a href="#assistidas" data-v="assistidas"><svg class="ico"><use href="#i-check"/></svg><span class="l">Já assisti</span><span class="s">Já assisti</span></a>
+    <a href="#todas" data-v="todas"><svg class="ico"><use href="#i-grid"/></svg><span class="l">Todas as séries</span><span class="s">Todas</span></a>
+  </nav>
+  <a class="sync" id="sync" href="#config" title="Ajustes e conta"></a>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:28px}
+.search{display:grid;grid-template-columns:minmax(0,1fr) 118px auto;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:var(--shadow)}
+.search .field{background:var(--bg);border-color:transparent}
+.search .field:focus-within{background:#fff;border-color:var(--blue)}
+.search .yr input{text-align:left}
+.hint{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+.fan{position:relative;height:clamp(200px,26vw,290px)}
+.fan .poster,.fan .card0{position:absolute;bottom:0;width:clamp(96px,12vw,140px);box-shadow:0 14px 30px -12px rgba(42,36,32,.45);border:3px solid var(--paper)}
+.card0{aspect-ratio:2/3;border-radius:12px;display:grid;place-items:center}
+.card0 .ico{width:30px;height:30px;color:rgba(255,255,255,.85)}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.fan{height:170px;order:-1}.fan .poster,.fan .card0{width:92px}}
+@media(max-width:600px){.search{grid-template-columns:minmax(0,1fr) 100px}.search .btn{grid-column:1/-1}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 32px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;border-top:4px solid var(--c)}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(32px,4vw,42px);line-height:1;font-weight:650;font-variant-numeric:tabular-nums;color:var(--c)}
+.stat span{display:block;margin-top:6px;font-size:13.5px;color:var(--muted);font-weight:600}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec{margin:0 0 34px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sec-h h2{margin:0}
+.sec-h a{font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(108px,13vw,148px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}
+.shelf>*{scroll-snap-align:start}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin:0 0 34px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel h2{font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.panel .sel{height:38px;font-size:14px;font-family:var(--sans);font-weight:600}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 30px;gap:10px;align-items:center;font-size:14px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{background:var(--bg);border-radius:6px;height:12px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--c,var(--green));min-width:4px}
+.bar em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;height:170px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--muted)}
+.col i{width:100%;max-width:26px;background:var(--rose);border-radius:6px 6px 2px 2px;min-height:3px}
+.col i.z{background:var(--line)}
+.col b{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+.tl{border-left:2px solid var(--line);margin-left:7px;padding-left:22px}
+.tl-y{position:relative;font-family:var(--serif);font-size:26px;font-weight:650;margin:0 0 10px;line-height:1.2}
+.tl-y::before{content:"";position:absolute;left:-31px;top:9px;width:16px;height:16px;border-radius:50%;background:var(--wine);border:3px solid var(--bg)}
+.tl-y small{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--muted);margin-left:8px}
+.tl-m{margin:0 0 20px}
+.tl-m h3{margin:0 0 8px;font-size:14.5px;font-weight:700;color:var(--earth)}
+.tl-items{display:flex;flex-wrap:wrap;gap:10px}
+.tl-it{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 14px 6px 6px;cursor:pointer;max-width:100%;text-align:left}
+.tl-it:hover{border-color:#cbbcaa}
+.tl-it .poster{width:40px;flex:none;border-radius:6px}
+.tl-it .ph{font-size:0}
+.tl-it span{font-weight:600;font-size:14.5px;line-height:1.25}
+</style>
+<main>
+  <section class="view" id="v-inicio" hidden>
+    <div class="hero">
+      <div>
+        <h1>Seu diário de séries</h1>
+        <p class="lede">Pesquise qualquer série, guarde o que quer ver e anote quando assistiu. Tudo em um só lugar, com pôsteres e sinopses do TMDB.</p>
+        <form class="search" data-search>
+          <label class="field"><svg class="ico"><use href="#i-search"/></svg><span class="sr">Nome da série</span><input name="q" type="search" placeholder="Nome da série" autocomplete="off" enterkeyhint="search"></label>
+          <label class="field yr"><span class="sr">Ano de lançamento (opcional)</span><input name="y" inputmode="numeric" maxlength="4" placeholder="Ano" autocomplete="off"></label>
+          <button class="btn pri">Pesquisar</button>
+        </form>
+        <p class="hint">O ano é opcional e ajuda a separar séries com nomes parecidos.</p>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </div>
+    <div id="home"></div>
+  </section>
+
+<style>
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:16px;margin-top:14px}
+.rcard{display:grid;grid-template-columns:124px minmax(0,1fr);gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+.rinfo{display:flex;flex-direction:column;gap:6px}
+.rinfo h3{font-family:var(--serif);font-size:20px;line-height:1.15;margin:2px 0 0;font-weight:600}
+.orig{font-size:13px;color:var(--muted);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--muted)}
+.syn{font-size:14.5px;line-height:1.5;margin:2px 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:#3e3631}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.rcount{font-size:14px;color:var(--muted);margin:22px 0 0}
+.more{display:flex;justify-content:center;margin-top:22px}
+.sk{background:linear-gradient(90deg,#eee6dc,#f8f3ee,#eee6dc);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+@media(max-width:600px){.rcard{grid-template-columns:96px minmax(0,1fr);gap:12px}.syn{-webkit-line-clamp:3}.acts .btn{flex:1 1 auto}.rinfo h3{font-size:18px}}
+</style>
+  <section class="view" id="v-buscar" hidden>
+    <h1>Buscar séries</h1>
+    <p class="lede">Os dados vêm do TMDB. Digite o nome e, se quiser, o ano de lançamento.</p>
+    <form class="search" data-search id="search-main">
+      <label class="field"><svg class="ico"><use href="#i-search"/></svg><span class="sr">Nome da série</span><input name="q" type="search" placeholder="Ex.: The Bear, Dark, Sintonia" autocomplete="off" enterkeyhint="search"></label>
+      <label class="field yr"><span class="sr">Ano de lançamento (opcional)</span><input name="y" inputmode="numeric" maxlength="4" placeholder="Ano" autocomplete="off"></label>
+      <button class="btn pri">Pesquisar</button>
+    </form>
+    <div id="results"></div>
+  </section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;align-items:center}
+.filters .field{flex:1 1 240px}
+.filters .sel{flex:0 1 auto}
+.count{font-size:14px;color:var(--muted);margin:0 0 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.count button{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;padding:6px 0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.tile .poster{box-shadow:var(--shadow)}
+.tile h3{font-size:14.5px;font-weight:700;margin:9px 0 1px;line-height:1.25}
+.tile p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.tile p.w{color:var(--green);font-weight:600}
+.tile p.q{color:var(--blue);font-weight:600}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px}.filters .sel{flex:1 1 calc(50% - 5px)}.tile h3{font-size:13.5px}}
+</style>
+  <section class="view" id="v-quero" hidden>
+    <h1>Quero assistir</h1>
+    <p class="lede">As séries que você guardou para ver depois.</p>
+    <div data-lib="quero"></div>
+  </section>
+  <section class="view" id="v-assistidas" hidden>
+    <h1>Já assisti</h1>
+    <p class="lede">Seu histórico, com o mês e o ano em que você assistiu cada série.</p>
+    <div data-lib="assistidas"></div>
+  </section>
+  <section class="view" id="v-todas" hidden>
+    <h1>Todas as séries</h1>
+    <p class="lede">A biblioteca completa, de qualquer status.</p>
+    <div data-lib="todas"></div>
+  </section>
+
+<style>
+.cfg{display:grid;gap:16px;max-width:760px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h2{font-size:20px;margin-bottom:6px}
+.card>p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600;margin-bottom:12px}
+label.f input,label.f select{height:46px;border:1px solid var(--line);border-radius:var(--rs);padding:0 12px;background:#fff;font-size:16px;font-weight:400;width:100%}
+label.f select{padding-right:34px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ok{color:var(--green);font-weight:600;font-size:14px}
+.credit{font-size:13px;color:var(--muted);margin:28px 0 0;max-width:760px}
+</style>
+  <section class="view" id="v-config" hidden>
+    <h1>Ajustes</h1>
+    <p class="lede">Conecte o TMDB para pesquisar e a sua conta para guardar a biblioteca na nuvem.</p>
+    <div class="cfg">
+      <div class="card">
+        <h2>Chave do TMDB</h2>
+        <p>Cole a <b>chave da API</b> ou o <b>token de leitura</b> da sua conta no TMDB (themoviedb.org → Configurações → API). Fica salva só neste navegador.</p>
+        <form id="f-tmdb">
+          <label class="f">Chave ou token<input name="k" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></label>
+          <div class="row"><button class="btn pri">Salvar</button><button type="button" class="btn" id="t-test">Testar conexão</button><span id="t-msg" class="ok" role="status"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Conta e sincronização</h2>
+        <div id="acct"></div>
+      </div>
+      <div class="card">
+        <h2>Conexão com o banco de dados</h2>
+        <p>Endereço e chave pública do seu projeto no Supabase (Project Settings → API). Se você já os colocou no arquivo do app, não precisa preencher aqui.</p>
+        <form id="f-sb">
+          <label class="f">Project URL<input name="u" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co"></label>
+          <label class="f">Chave pública (anon ou publishable)<input name="k" type="password" autocomplete="off" spellcheck="false"></label>
+          <div class="row"><button class="btn pri">Salvar e conectar</button><span id="sb-msg" class="ok" role="status"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Cópia de segurança</h2>
+        <p>Exporte sua biblioteca em um arquivo JSON ou importe uma cópia salva. Séries que já existem não são duplicadas.</p>
+        <div class="row"><button class="btn" id="b-dl">Baixar backup</button><button class="btn" id="b-copy">Copiar backup</button><label class="btn"><input type="file" id="b-imp" accept="application/json,.json" hidden>Importar backup</label></div>
+      </div>
+    </div>
+    <p class="credit">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Pôsteres, títulos, sinopses e gêneros vêm de themoviedb.org.</p>
+  </section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(42,36,32,.48)}
+.modal[hidden]{display:none}
+.sheet{background:var(--paper);border-radius:18px;max-width:780px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);position:relative;animation:pop .18s ease-out;overscroll-behavior:contain}
+.sheet.sm{max-width:430px;padding:24px}
+.sheet.sm h2{margin-bottom:6px}
+.sheet.sm>p,.sheet.sm form>p{margin:0 0 16px;color:var(--muted);font-size:15px}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.close{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,253,249,.92);display:grid;place-items:center;cursor:pointer;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.det{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:26px;row-gap:12px;padding:26px}
+.det .dp{grid-row:span 2}
+.det .dp .poster{cursor:default;box-shadow:var(--shadow)}
+.det h2{font-size:clamp(24px,3.4vw,32px);line-height:1.08;margin:0 46px 6px 0}
+.dh{display:flex;flex-direction:column;gap:8px}
+.lab{font-size:13px;font-weight:700;color:var(--earth);margin:4px 0 4px}
+.db p.ov{margin:0 0 16px;line-height:1.6;max-width:62ch}
+.wbox{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--green-soft);color:var(--green);margin:0 0 16px}
+.wbox div{flex:1}
+.wbox b{display:block;font-size:16px}
+.wbox span{font-size:13px;opacity:.85}
+.src{font-size:12.5px;color:var(--muted);margin:16px 0 0}
+.ferr{color:var(--wine);font-size:14px;font-weight:600;margin:0 0 12px}
+@media(max-width:640px){
+  .modal{padding:0;align-items:end}
+  .sheet{border-radius:20px 20px 0 0;max-height:94dvh;padding-bottom:env(safe-area-inset-bottom)}
+  .det{grid-template-columns:108px minmax(0,1fr);column-gap:14px;padding:18px}
+  .det .dp{grid-row:auto}
+  .det .db{grid-column:1/-1}
+  .det h2{font-size:22px}
+  .det .acts .btn{flex:1 1 auto}
+}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:12px;font-size:14.5px;font-weight:500;z-index:60;box-shadow:var(--shadow);max-width:calc(100vw - 32px);width:max-content;animation:pop .2s ease-out}
+.toast.err{background:var(--wine)}
+.toast[hidden]{display:none}
+@media(min-width:900px){.toast{bottom:28px}}
+</style>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ===== Configuração =====
+   Preencha para não precisar colar as chaves em cada aparelho (veja LEIA-ME.md).
+   A chave pública do Supabase pode ficar aqui: quem protege os dados são as regras de acesso do banco. */
+const DEFAULTS = {
+  tmdb: '',             // chave da API v3 ou token de leitura v4 do TMDB
+  supabaseUrl: '',      // ex.: https://abcdxyz.supabase.co
+  supabaseAnonKey: ''   // chave "anon" ou "publishable"
+};
+
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const IMG='https://image.tmdb.org/t/p/';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ls={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},
+  del(k){try{localStorage.removeItem(k)}catch{}}
+};
+const today=()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()+1}};
+
+const savedCfg=ls.get('msl.cfg',{});
+let cfg={tmdb:savedCfg.tmdb||DEFAULTS.tmdb,sbUrl:savedCfg.sbUrl||DEFAULTS.supabaseUrl,sbKey:savedCfg.sbKey||DEFAULTS.supabaseAnonKey};
+const saveCfg=()=>ls.set('msl.cfg',cfg);
+
+class AppErr extends Error{constructor(kind,detail){super(kind);this.kind=kind;this.detail=detail}}
+function errMsg(e){
+  const k=e&&e.kind;
+  if(k==='nokey')return 'Adicione sua chave do TMDB em Ajustes para pesquisar.';
+  if(k==='auth')return 'O TMDB recusou a chave. Confira-a em Ajustes.';
+  if(k==='network')return 'Sem conexão com o TMDB. Verifique sua internet e tente de novo.';
+  if(k==='http')return `O TMDB respondeu com erro (${e.detail}). Tente novamente em instantes.`;
+  if(k==='dup')return 'Essa série já está na sua biblioteca.';
+  if(k==='storage')return 'Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado).';
+  if(k==='cloud')return /fetch|network/i.test(e.detail||'')?'Sem conexão com o banco de dados. Verifique sua internet.':'Erro no banco de dados: '+(e.detail||'tente de novo.');
+  return (e&&e.message)||'Algo deu errado.';
+}
+
+/* ===== TMDB ===== */
+const year=d=>d&&/^\d{4}/.test(d)?+d.slice(0,4):null;
+async function tmdb(path,params={}){
+  const key=(cfg.tmdb||'').trim();
+  if(!key)throw new AppErr('nokey');
+  const u=new URL('https://api.themoviedb.org/3'+path);
+  for(const[k,v]of Object.entries(params))if(v!==''&&v!=null)u.searchParams.set(k,v);
+  const headers={accept:'application/json'};
+  if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;else u.searchParams.set('api_key',key);
+  let r;
+  try{r=await fetch(u,{headers})}catch{throw new AppErr('network')}
+  if(r.status===401)throw new AppErr('auth');
+  if(!r.ok)throw new AppErr('http',r.status);
+  try{return await r.json()}catch{throw new AppErr('network')}
+}
+let genreMap=null;
+async function genreList(){
+  if(genreMap)return genreMap;
+  const d=await tmdb('/genre/tv/list',{language:'pt-BR'});
+  return genreMap=Object.fromEntries((d.genres||[]).map(g=>[g.id,g.name]));
+}
+const fromSearch=(r,gm)=>({tmdb_id:r.id,name:r.name||r.original_name||'',original_name:r.original_name||'',first_air_date:r.first_air_date||'',release_year:year(r.first_air_date),overview:r.overview||'',seasons:null,genres:(r.genre_ids||[]).map(id=>gm[id]).filter(Boolean),poster_path:r.poster_path||null,_partial:true});
+const fromDetail=(d,ov)=>({tmdb_id:d.id,name:d.name||d.original_name||'',original_name:d.original_name||'',first_air_date:d.first_air_date||'',release_year:year(d.first_air_date),overview:ov||'',seasons:d.number_of_seasons??null,genres:(d.genres||[]).map(g=>g.name),poster_path:d.poster_path||null});
+const detCache=new Map();
+function getDetails(id){
+  if(detCache.has(id))return detCache.get(id);
+  const p=(async()=>{
+    const d=await tmdb('/tv/'+id,{language:'pt-BR'});
+    let ov=d.overview;
+    if(!ov){try{ov=(await tmdb('/tv/'+id,{language:'en-US'})).overview}catch{}}
+    return fromDetail(d,ov);
+  })();
+  detCache.set(id,p);p.catch(()=>detCache.delete(id));
+  return p;
+}
+
+/* ===== Armazenamento ===== */
+const COLS=['tmdb_id','name','original_name','first_air_date','release_year','overview','seasons','genres','poster_path','status','watched_month','watched_year','added_at','updated_at'];
+const pick=o=>Object.fromEntries(COLS.filter(k=>k in o).map(k=>[k,o[k]]));
+const LKEY='msl.library';
+const Local={
+  async list(){return ls.get(LKEY,[])},
+  async add(it){const a=ls.get(LKEY,[]);if(a.some(x=>x.tmdb_id===it.tmdb_id))throw new AppErr('dup');a.push(it);if(!ls.set(LKEY,a))throw new AppErr('storage');return it},
+  async update(id,p){const a=ls.get(LKEY,[]);const i=a.findIndex(x=>x.tmdb_id===id);if(i<0)throw new Error('Série não encontrada.');a[i]={...a[i],...p};if(!ls.set(LKEY,a))throw new AppErr('storage');return a[i]},
+  async remove(id){if(!ls.set(LKEY,ls.get(LKEY,[]).filter(x=>x.tmdb_id!==id)))throw new AppErr('storage')}
+};
+const cloudErr=e=>new AppErr('cloud',e&&e.message);
+const SEL=COLS.join(',');
+const Cloud={
+  async list(){const{data,error}=await sb.from('series').select(SEL).order('added_at',{ascending:false});if(error)throw cloudErr(error);return data||[]},
+  async add(it){const{data,error}=await sb.from('series').insert(pick(it)).select(SEL).single();if(error){if(error.code==='23505')throw new AppErr('dup');throw cloudErr(error)}return data},
+  async update(id,p){const{data,error}=await sb.from('series').update(pick(p)).eq('tmdb_id',id).select(SEL).single();if(error)throw cloudErr(error);return data},
+  async remove(id){const{error}=await sb.from('series').delete().eq('tmdb_id',id);if(error)throw cloudErr(error)}
+};
+let sb=null,user=null,authSub=null,lib=[],loadErr=null,loaded=false;
+const store=()=>(sb&&user)?Cloud:Local;
+const inLib=id=>lib.find(x=>x.tmdb_id===id);
+
+async function initCloud(){
+  if(authSub){try{authSub.unsubscribe()}catch{}authSub=null}
+  sb=null;user=null;
+  if(!(cfg.sbUrl&&cfg.sbKey)||!window.supabase||!window.supabase.createClient)return;
+  try{
+    sb=window.supabase.createClient(cfg.sbUrl.trim(),cfg.sbKey.trim());
+    const{data}=await sb.auth.getSession();
+    user=data&&data.session?data.session.user:null;
+    authSub=sb.auth.onAuthStateChange((_e,session)=>{
+      const u=session?session.user:null;
+      if((u&&u.id)!==(user&&user.id)){user=u;reload()}
+    }).data.subscription;
+  }catch(e){sb=null;user=null}
+}
+async function reload(){
+  try{lib=await store().list();loadErr=null}catch(e){lib=[];loadErr=e}
+  loaded=true;render();
+}
+
+/* ===== Ações na biblioteca ===== */
+const busy=new Set();
+const watchedLabel=s=>s.watched_month&&s.watched_year?`Assistida em ${MESES[s.watched_month-1]} de ${s.watched_year}`:'Assistida';
+const seasonsTxt=s=>s.seasons==null?(s._partial?'carregando temporadas…':'temporadas não informadas'):`${s.seasons} temporada${s.seasons===1?'':'s'}`;
+
+async function addSeries(base,status,w){
+  if(inLib(base.tmdb_id)){toast(errMsg({kind:'dup'}));return false}
+  if(busy.has(base.tmdb_id))return false;
+  busy.add(base.tmdb_id);
+  try{
+    let full=base;
+    if(base._partial||base.seasons==null){try{full=await getDetails(base.tmdb_id)}catch{}}
+    const t=new Date().toISOString();
+    const it={...pick(full),status,watched_month:w?w.m:null,watched_year:w?w.y:null,added_at:t,updated_at:t};
+    const saved=await store().add(it);
+    lib.unshift(saved);render();
+    toast(status==='quero'?`“${saved.name}” foi para Quero assistir.`:`${watchedLabel(saved)}. Registrado!`);
+    return true;
+  }catch(e){
+    if(e.kind==='dup'){await reload()}
+    toast(errMsg(e),true);return false;
+  }finally{busy.delete(base.tmdb_id)}
+}
+async function patchSeries(id,p,msg){
+  p.updated_at=new Date().toISOString();
+  try{const s=await store().update(id,p);lib=lib.map(x=>x.tmdb_id===id?{...x,...s}:x);render();if(msg)toast(msg);return true}
+  catch(e){toast(errMsg(e),true);return false}
+}
+async function deleteSeries(id){
+  const s=inLib(id);
+  try{await store().remove(id);lib=lib.filter(x=>x.tmdb_id!==id);render();toast(`“${s?s.name:'Série'}” foi excluída.`);return true}
+  catch(e){toast(errMsg(e),true);return false}
+}
+
+/* ===== Pesquisa ===== */
+let S={searched:false,q:'',y:'',page:0,pages:0,total:0,items:[],loading:false,error:null},sTok=0,sRaf=0;
+const resultBase=id=>S.items.find(x=>x.tmdb_id===id);
+const getBase=id=>inLib(id)||resultBase(id);
+function schedSearch(){if(!sRaf)sRaf=requestAnimationFrame(()=>{sRaf=0;if(view==='buscar')renderSearch()})}
+async function runSearch(q,y,more){
+  const tok=more?sTok:++sTok;
+  if(!more)S={searched:true,q,y,page:0,pages:0,total:0,items:[],loading:true,error:null};
+  S.loading=true;S.error=null;renderSearch();
+  try{
+    let gm={};try{gm=await genreList()}catch(e){if(e.kind==='nokey'||e.kind==='auth')throw e}
+    const d=await tmdb('/search/tv',{query:q,first_air_date_year:y,language:'pt-BR',include_adult:'false',page:S.page+1});
+    if(tok!==sTok)return;
+    S.page=d.page||1;S.pages=d.total_pages||0;S.total=d.total_results||0;
+    const fresh=(d.results||[]).filter(r=>!S.items.some(x=>x.tmdb_id===r.id)).map(r=>fromSearch(r,gm));
+    S.items.push(...fresh);
+    for(const it of fresh){
+      getDetails(it.tmdb_id).then(full=>{
+        if(tok!==sTok)return;const i=S.items.findIndex(x=>x.tmdb_id===full.tmdb_id);if(i>=0){S.items[i]=full;schedSearch()}
+      }).catch(()=>{if(tok!==sTok)return;const x=resultBase(it.tmdb_id);if(x){x._partial=false;schedSearch()}});
+    }
+  }catch(e){if(tok!==sTok)return;S.error=e}
+  S.loading=false;renderSearch();
+}
+function onSearchSubmit(e){
+  e.preventDefault();
+  const f=e.target,q=f.q.value.trim(),y=f.y.value.trim();
+  if(!q){f.q.focus();toast('Digite o nome de uma série.');return}
+  if(y&&!/^(19|20)\d\d$/.test(y)){f.y.focus();toast('Use um ano com 4 dígitos, como 2019.');return}
+  const m=$('#search-main');m.q.value=q;m.y.value=y;
+  $$('form[data-search] input[name=q]').forEach(i=>i.blur());
+  if(location.hash!=='#buscar')location.hash='#buscar';
+  runSearch(q,y,false);
+}
+
+/* ===== Peças de interface ===== */
+function posterHTML(s,size,asButton=true,badge=false){
+  const inner=s.poster_path?`<img loading="lazy" decoding="async" src="${IMG}${size}${esc(s.poster_path)}" alt="Pôster de ${esc(s.name)}">`:`<span class="ph">${esc(s.name)}</span>`;
+  const b=badge&&s.status?`<span class="badge ${s.status==='assistida'?'g':'b'}" title="${s.status==='assistida'?'Assistida':'Quero assistir'}">${ico(s.status==='assistida'?'check':'bookmark')}</span>`:'';
+  return asButton?`<button type="button" class="poster" data-act="open" data-id="${s.tmdb_id}" aria-label="Ver detalhes de ${esc(s.name)}">${inner}${b}</button>`:`<div class="poster">${inner}</div>`;
+}
+const genreChips=g=>(g||[]).map((x,i)=>`<span class="chip ${['','r','b','g'][i%4]}">${esc(x)}</span>`).join('');
+function statusChip(s){
+  if(!s)return '';
+  return s.status==='assistida'?`<span class="chip g">${ico('check')}${esc(watchedLabel(s))}</span>`:`<span class="chip b">${ico('bookmark')}Na lista Quero assistir</span>`;
+}
+function actionsHTML(id,inDetail){
+  const s=inLib(id),dis=busy.has(id)?' disabled':'';
+  if(!s)return `<button class="btn pri sm" data-act="want" data-id="${id}"${dis}>${ico('bookmark')}Assistir mais tarde</button><button class="btn green sm" data-act="watch" data-id="${id}"${dis}>${ico('check')}Marcar como assistida</button>`;
+  const del=inDetail?`<button class="btn danger sm" data-act="del" data-id="${id}">${ico('trash')}Excluir</button>`:'';
+  const det=inDetail?'':`<button class="btn sm" data-act="open" data-id="${id}">Ver detalhes</button>`;
+  if(s.status==='quero')return `<button class="btn green sm" data-act="watch" data-id="${id}">${ico('check')}Marcar como assistida</button>${det}${del}`;
+  return `${inDetail?'':`<button class="btn sm" data-act="watch" data-id="${id}">${ico('edit')}Editar mês e ano</button>`}<button class="btn sm" data-act="to-want" data-id="${id}">${ico('swap')}Mover para Quero assistir</button>${det}${del}`;
+}
+
+function renderSearch(){
+  const box=$('#results');
+  if(!S.searched){
+    box.innerHTML=cfg.tmdb?`<div class="empty" style="margin-top:22px">${ico('search')}<h3>Comece pela busca</h3><p>Digite o nome de uma série. Se houver várias com o mesmo nome, informe também o ano de lançamento.</p></div>`
+      :`<div class="notice" style="margin-top:22px">${ico('alert')}<div><p>Para pesquisar, adicione sua chave do TMDB.</p><a class="btn sm" href="#config">Abrir Ajustes</a></div></div>`;
+    return;
+  }
+  if(S.error&&!S.items.length){
+    const nokey=S.error.kind==='nokey'||S.error.kind==='auth';
+    box.innerHTML=`<div class="notice err" style="margin-top:22px">${ico('alert')}<div><p>${esc(errMsg(S.error))}</p>${nokey?'<a class="btn sm" href="#config">Abrir Ajustes</a>':'<button class="btn sm" data-act="retry">Tentar de novo</button>'}</div></div>`;
+    return;
+  }
+  if(S.loading&&!S.items.length){
+    box.innerHTML=`<div class="results">${Array.from({length:4},()=>`<div class="rcard"><div class="sk" style="aspect-ratio:2/3"></div><div class="rinfo"><div class="sk" style="height:22px;width:70%"></div><div class="sk" style="height:14px;width:45%"></div><div class="sk" style="height:60px"></div></div></div>`).join('')}</div>`;
+    return;
+  }
+  if(!S.items.length){
+    box.innerHTML=`<div class="empty" style="margin-top:22px">${ico('search')}<h3>Nenhuma série encontrada</h3><p>Não há resultados no TMDB para “${esc(S.q)}”${S.y?` lançada em ${esc(S.y)}`:''}. ${S.y?'Tente sem o ano ou confira a grafia.':'Confira a grafia ou tente o título original.'}</p></div>`;
+    return;
+  }
+  const n=S.total;
+  box.innerHTML=`<p class="rcount">${n} resultado${n===1?'':'s'} para “${esc(S.q)}”${S.y?` · ${esc(S.y)}`:''}</p>
+  <div class="results">${S.items.map(r=>{
+    const s=inLib(r.tmdb_id);
+    return `<article class="rcard">${posterHTML(s||r,'w342',true,false)}<div class="rinfo">
+      <h3>${esc(r.name)}</h3>
+      <p class="orig">Título original: ${esc(r.original_name||r.name)}</p>
+      <div class="meta"><span>${r.release_year||'Ano não informado'}</span><span aria-hidden="true">·</span><span>${seasonsTxt(r)}</span></div>
+      ${r.genres&&r.genres.length?`<div class="meta">${genreChips(r.genres)}</div>`:''}
+      <p class="syn">${r.overview?esc(r.overview):'<em>Sinopse não disponível no TMDB.</em>'}</p>
+      ${s?`<div>${statusChip(s)}</div>`:''}
+      <div class="acts">${actionsHTML(r.tmdb_id,false)}</div>
+    </div></article>`}).join('')}</div>
+  ${S.error?`<div class="notice err" style="margin-top:18px">${ico('alert')}<div><p>${esc(errMsg(S.error))}</p></div></div>`:''}
+  ${S.page<S.pages?`<div class="more"><button class="btn" data-act="more"${S.loading?' disabled':''}>${S.loading?'Carregando…':'Carregar mais resultados'}</button></div>`:''}`;
+}
+
+/* ===== Biblioteca (Quero assistir / Já assisti / Todas) ===== */
+const SORTS={recent:'Adicionadas recentemente',watched:'Assistidas recentemente',az:'Título (A–Z)',za:'Título (Z–A)',ydesc:'Lançamento: mais novas',yasc:'Lançamento: mais antigas'};
+const fdef=v=>({q:'',genre:'',year:'',status:'',sort:v==='assistidas'?'watched':'recent'});
+const filt=ls.get('msl.filters',{});
+for(const v of['quero','assistidas','todas'])filt[v]={...fdef(v),...(filt[v]||{}),q:''};
+function libPool(v){return lib.filter(s=>v==='quero'?s.status==='quero':v==='assistidas'?s.status==='assistida':true)}
+function buildLibUI(){
+  for(const box of $$('[data-lib]')){
+    const v=box.dataset.lib,f=filt[v];
+    const sorts=Object.entries(SORTS).filter(([k])=>!(k==='watched'&&v==='quero'));
+    box.innerHTML=`<div class="filters">
+      <label class="field">${ico('search')}<span class="sr">Pesquisar na biblioteca</span><input type="search" data-f="q" placeholder="Pesquisar na biblioteca" autocomplete="off"></label>
+      <select class="sel" data-f="genre" aria-label="Gênero"></select>
+      <select class="sel" data-f="year" aria-label="Ano de lançamento"></select>
+      ${v==='todas'?`<select class="sel" data-f="status" aria-label="Status"><option value="">Todos os status</option><option value="quero">Quero assistir</option><option value="assistida">Já assisti</option></select>`:''}
+      <select class="sel" data-f="sort" aria-label="Ordenar">${sorts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
+    </div><div class="count" data-count></div><div data-grid></div>`;
+    for(const el of $$('[data-f]',box)){
+      if(el.dataset.f!=='genre'&&el.dataset.f!=='year')el.value=f[el.dataset.f];
+      el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{f[el.dataset.f]=el.value;ls.set('msl.filters',filt);renderLib(v)});
+    }
+  }
+}
+function renderLib(v){
+  const box=$(`[data-lib="${v}"]`),f=filt[v],pool=libPool(v);
+  const gs=[...new Set(pool.flatMap(s=>s.genres||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const ys=[...new Set(pool.map(s=>s.release_year).filter(Boolean))].sort((a,b)=>b-a);
+  if(f.genre&&!gs.includes(f.genre))f.genre='';
+  if(f.year&&!ys.includes(+f.year))f.year='';
+  const gSel=$('[data-f=genre]',box),ySel=$('[data-f=year]',box);
+  gSel.innerHTML=`<option value="">Todos os gêneros</option>`+gs.map(g=>`<option>${esc(g)}</option>`).join('');gSel.value=f.genre;
+  ySel.innerHTML=`<option value="">Todos os anos</option>`+ys.map(y=>`<option value="${y}">Lançadas em ${y}</option>`).join('');ySel.value=f.year;
+  const q=norm(f.q.trim());
+  let items=pool.filter(s=>(!q||norm(s.name).includes(q)||norm(s.original_name).includes(q))&&(!f.genre||(s.genres||[]).includes(f.genre))&&(!f.year||s.release_year===+f.year)&&(!f.status||s.status===f.status));
+  const az=(a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'});
+  const wk=s=>s.status==='assistida'&&s.watched_year?s.watched_year*100+(s.watched_month||0):-1;
+  const cmp={recent:(a,b)=>String(b.added_at).localeCompare(String(a.added_at)),watched:(a,b)=>wk(b)-wk(a)||az(a,b),az,za:(a,b)=>az(b,a),ydesc:(a,b)=>(b.release_year||0)-(a.release_year||0)||az(a,b),yasc:(a,b)=>(a.release_year||9999)-(b.release_year||9999)||az(a,b)}[f.sort]||az;
+  items.sort(cmp);
+  const active=f.q||f.genre||f.year||f.status;
+  $('[data-count]',box).innerHTML=pool.length?`<span>${items.length} de ${pool.length} série${pool.length===1?'':'s'}</span>${active?'<button type="button" data-act="clear" data-v="'+v+'">Limpar filtros</button>':''}`:'';
+  const grid=$('[data-grid]',box);
+  if(loadErr){grid.innerHTML=errBox();return}
+  if(!pool.length){
+    const t={quero:['Nada guardado ainda','Use “Assistir mais tarde” na busca para montar sua lista.'],assistidas:['Nenhuma série assistida','Marque uma série como assistida e registre o mês e o ano.'],todas:['Sua biblioteca está vazia','Pesquise uma série para começar.']}[v];
+    grid.innerHTML=`<div class="empty">${ico(v==='quero'?'bookmark':v==='assistidas'?'check':'grid')}<h3>${t[0]}</h3><p>${t[1]}</p><a class="btn pri" href="#buscar">${ico('search')}Buscar séries</a></div>`;return;
+  }
+  if(!items.length){grid.innerHTML=`<div class="empty">${ico('search')}<h3>Nada com esses filtros</h3><p>Tente outro termo ou limpe os filtros.</p></div>`;return}
+  grid.innerHTML=`<div class="grid">${items.map(tile).join('')}</div>`;
+}
+function tile(s){
+  const meta=[s.release_year,s.seasons!=null?`${s.seasons} temp.`:''].filter(Boolean).join(' · ');
+  return `<article class="tile">${posterHTML(s,'w342',true,true)}<h3>${esc(s.name)}</h3><p>${esc(meta)}</p><p class="${s.status==='assistida'?'w':'q'}">${s.status==='assistida'?esc(watchedLabel(s)):'Quero assistir'}</p></article>`;
+}
+const errBox=()=>`<div class="notice err">${ico('alert')}<div><p>Não foi possível carregar sua biblioteca. ${esc(errMsg(loadErr))}</p><button class="btn sm" data-act="reload">Tentar de novo</button></div></div>`;
+
+/* ===== Início ===== */
+let homeYear='';
+function renderHome(){
+  const watched=lib.filter(s=>s.status==='assistida'),want=lib.filter(s=>s.status==='quero');
+  const withP=[...lib].sort((a,b)=>String(b.added_at).localeCompare(String(a.added_at))).filter(s=>s.poster_path).slice(0,5);
+  const fanCols=['var(--wine)','var(--green)','var(--blue)','var(--earth)','var(--rose)'];
+  const pos=[[50,-6,2],[28,-14,1],[72,10,1],[8,-22,0],[92,18,0]];
+  const fanItems=withP.length?withP.map((s,i)=>({s,i})):fanCols.slice(0,3).map((c,i)=>({c,i}));
+  $('#fan').innerHTML=fanItems.map(({s,c,i})=>{const[x,r,z]=pos[i];const st=`left:${x}%;transform:translateX(-50%) rotate(${r}deg);z-index:${z}`;return s?`<div class="poster" style="${st}"><img src="${IMG}w342${esc(s.poster_path)}" alt=""></div>`:`<div class="card0" style="${st};background:${c}">${ico(['tv','bookmark','check'][i])}</div>`}).join('');
+
+  const out=[];
+  if(loadErr)out.push(errBox());
+  if(!cfg.tmdb)out.push(`<div class="notice">${ico('alert')}<div><p>Para pesquisar séries, adicione sua chave do TMDB.</p><a class="btn sm" href="#config">Abrir Ajustes</a></div></div>`);
+  else if(sb&&!user)out.push(`<div class="notice">${ico('cloud')}<div><p>Entre na sua conta para guardar a biblioteca na nuvem e vê-la em todos os seus aparelhos.</p><a class="btn sm" href="#config">Entrar</a></div></div>`);
+  else if(!sb&&lib.length)out.push(`<div class="notice">${ico('device')}<div><p>Sua biblioteca está salva só neste navegador. Configure o banco de dados em Ajustes para sincronizar entre aparelhos.</p></div></div>`);
+  if(!lib.length){
+    out.push(`<div class="empty">${ico('tv')}<h3>Sua biblioteca começa aqui</h3><p>Pesquise uma série acima e escolha “Assistir mais tarde” ou “Marcar como assistida”. As estatísticas e a linha do tempo aparecem conforme você registra.</p></div>`);
+    $('#home').innerHTML=out.join('');return;
+  }
+  const t=today();
+  const thisYear=watched.filter(s=>s.watched_year===t.y).length;
+  out.push(`<div class="stats">
+    <div class="stat" style="--c:var(--green)"><b>${watched.length}</b><span>Séries assistidas</span></div>
+    <div class="stat" style="--c:var(--blue)"><b>${want.length}</b><span>Na lista Quero assistir</span></div>
+    <div class="stat" style="--c:var(--wine)"><b>${thisYear}</b><span>Assistidas em ${t.y}</span></div>
+    <div class="stat" style="--c:var(--earth)"><b>${lib.length}</b><span>Séries na biblioteca</span></div>
+  </div>`);
+  const recent=[...lib].sort((a,b)=>String(b.added_at).localeCompare(String(a.added_at))).slice(0,12);
+  out.push(`<section class="sec"><div class="sec-h"><h2>Adicionadas recentemente</h2><a href="#todas">Ver todas</a></div><div class="shelf">${recent.map(tile).join('')}</div></section>`);
+
+  if(watched.length){
+    const byY={};watched.forEach(s=>{if(s.watched_year)byY[s.watched_year]=(byY[s.watched_year]||0)+1});
+    const yrs=Object.keys(byY).map(Number).sort((a,b)=>b-a);const maxY=Math.max(...Object.values(byY),1);
+    if(homeYear&&!yrs.includes(+homeYear))homeYear='';
+    const mc=Array(12).fill(0);watched.forEach(s=>{if(s.watched_month&&(!homeYear||s.watched_year===+homeYear))mc[s.watched_month-1]++});
+    const maxM=Math.max(...mc,1);
+    const gc={};watched.forEach(s=>(s.genres||[]).forEach(g=>gc[g]=(gc[g]||0)+1));
+    const top=Object.entries(gc).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR')).slice(0,6);const maxG=top.length?top[0][1]:1;
+    const gcol=['var(--wine)','var(--green)','var(--blue)','var(--earth)','var(--rose)','#7d8a6a'];
+    out.push(`<div class="panels">
+      <div class="panel"><h2>Assistidas por ano</h2><div class="bars">${yrs.map(y=>`<div class="bar" style="--c:var(--green)"><span>${y}</span><div class="tr"><i style="width:${byY[y]/maxY*100}%"></i></div><em>${byY[y]}</em></div>`).join('')}</div></div>
+      <div class="panel"><h2>Assistidas por mês <select class="sel" id="home-year" aria-label="Ano para o gráfico por mês"><option value="">Todos os anos</option>${yrs.map(y=>`<option value="${y}"${String(y)===String(homeYear)?' selected':''}>${y}</option>`).join('')}</select></h2>
+        <div class="cols" role="img" aria-label="Séries assistidas por mês">${mc.map((c,i)=>`<div class="col"><b>${c||''}</b><i class="${c?'':'z'}" style="height:${c?Math.max(c/maxM*118,6):3}px"></i><span>${MES3[i]}</span></div>`).join('')}</div>
+        <p class="pnote">${homeYear?`Em ${homeYear}`:'Somando todos os anos'}: ${mc.reduce((a,b)=>a+b,0)} série${mc.reduce((a,b)=>a+b,0)===1?'':'s'}.</p></div>
+      <div class="panel"><h2>Gêneros mais assistidos</h2>${top.length?`<div class="bars">${top.map(([g,c],i)=>`<div class="bar" style="--c:${gcol[i]}"><span title="${esc(g)}">${esc(g)}</span><div class="tr"><i style="width:${c/maxG*100}%"></i></div><em>${c}</em></div>`).join('')}</div><p class="pnote">Uma série com vários gêneros conta em cada um.</p>`:'<p class="muted">Sem gêneros informados ainda.</p>'}</div>
+    </div>`);
+    const tl={};watched.filter(s=>s.watched_year).forEach(s=>{((tl[s.watched_year]??={})[s.watched_month]??=[]).push(s)});
+    out.push(`<section class="sec"><div class="sec-h"><h2>Linha do tempo</h2><a href="#assistidas">Ver histórico</a></div><div class="tl">${Object.keys(tl).map(Number).sort((a,b)=>b-a).map(y=>{
+      const ms=tl[y],n=Object.values(ms).flat().length;
+      return `<div class="tl-y">${y}<small>${n} série${n===1?'':'s'}</small></div>`+Object.keys(ms).map(Number).sort((a,b)=>b-a).map(m=>`<div class="tl-m"><h3>${MESES[m-1][0].toUpperCase()+MESES[m-1].slice(1)}</h3><div class="tl-items">${ms[m].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(s=>`<button type="button" class="tl-it" data-act="open" data-id="${s.tmdb_id}">${posterHTML(s,'w92',false)}<span>${esc(s.name)}</span></button>`).join('')}</div></div>`).join('');
+    }).join('')}</div></section>`);
+  }
+  $('#home').innerHTML=out.join('');
+  const hy=$('#home-year');if(hy)hy.onchange=()=>{homeYear=hy.value;renderHome()};
+}
+
+/* ===== Ajustes ===== */
+function renderConfig(){
+  const tf=$('#f-tmdb');if(document.activeElement!==tf.k)tf.k.value=cfg.tmdb||'';
+  const sf=$('#f-sb');if(document.activeElement!==sf.u)sf.u.value=cfg.sbUrl||'';if(document.activeElement!==sf.k)sf.k.value=cfg.sbKey||'';
+  const a=$('#acct');
+  if(!(cfg.sbUrl&&cfg.sbKey)){a.innerHTML=`<p class="muted" style="margin:0">Sem banco de dados configurado: sua biblioteca fica salva só neste navegador (${lib.length} série${lib.length===1?'':'s'}). Para sincronizar entre aparelhos, preencha a conexão abaixo.</p>`;return}
+  if(!window.supabase){a.innerHTML=`<p class="muted" style="margin:0">Não foi possível carregar o módulo de login. Verifique sua internet e recarregue a página.</p>`;return}
+  if(!sb){a.innerHTML=`<p class="muted" style="margin:0">Não foi possível conectar com esses dados. Confira o Project URL e a chave abaixo.</p>`;return}
+  if(user){
+    const local=ls.get(LKEY,[]);
+    a.innerHTML=`<p style="margin:0 0 14px">Conectada como <b>${esc(user.email)}</b>. Sua biblioteca está na nuvem e aparece em qualquer aparelho em que você entrar.</p>
+    ${local.length?`<div class="notice">${ico('device')}<div><p>Há ${local.length} série${local.length===1?'':'s'} salva${local.length===1?'':'s'} só neste navegador.</p><button class="btn sm" id="a-up">Enviar para a nuvem</button></div></div>`:''}
+    <button class="btn" id="a-out">Sair</button>`;
+    $('#a-out').onclick=async()=>{await sb.auth.signOut();user=null;reload();toast('Você saiu da conta.')};
+    const up=$('#a-up');if(up)up.onclick=()=>uploadLocal(up);
+    return;
+  }
+  a.innerHTML=`<p class="muted">Entre para guardar a biblioteca na nuvem. Cada conta tem a sua própria biblioteca.</p>
+  <form id="f-auth"><label class="f">E-mail<input name="e" type="email" autocomplete="email" required></label>
+  <label class="f">Senha<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
+  <p class="ferr" id="a-err" hidden></p>
+  <div class="row"><button class="btn pri" name="in">Entrar</button><button class="btn" type="button" id="a-new">Criar conta</button></div></form>`;
+  const f=$('#f-auth'),err=$('#a-err');
+  const go=async signup=>{
+    if(!f.reportValidity())return;err.hidden=true;
+    $$('button',f).forEach(b=>b.disabled=true);
+    try{
+      const cred={email:f.e.value.trim(),password:f.p.value};
+      const{data,error}=signup?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
+      if(error)throw error;
+      if(signup&&!data.session){toast('Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.');}
+      else{user=data.user;await reload();toast('Conectada!')}
+    }catch(e){
+      const m=String(e.message||e);
+      err.textContent=/invalid login/i.test(m)?'E-mail ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link enviado antes de entrar.':/already registered/i.test(m)?'Esse e-mail já tem conta. Use “Entrar”.':/fetch|network/i.test(m)?'Sem conexão. Verifique sua internet.':m;
+      err.hidden=false;
+    }finally{$$('button',f).forEach(b=>b.disabled=false)}
+  };
+  f.onsubmit=e=>{e.preventDefault();go(false)};
+  $('#a-new').onclick=()=>go(true);
+}
+async function uploadLocal(btn){
+  btn.disabled=true;btn.textContent='Enviando…';
+  const local=ls.get(LKEY,[]);let ok=0,skip=0,fail=0;
+  for(const it of local){
+    if(inLib(it.tmdb_id)){skip++;continue}
+    try{const s=await Cloud.add(it);lib.unshift(s);ok++}catch(e){if(e.kind==='dup')skip++;else fail++}
+  }
+  if(!fail)ls.del(LKEY);
+  await reload();
+  toast(fail?`${ok} enviada(s), ${fail} com erro. Tente de novo.`:`${ok} série${ok===1?'':'s'} enviada${ok===1?'':'s'}${skip?`, ${skip} já estava${skip===1?'':'m'} na nuvem`:''}.`,!!fail);
+}
+function validItem(x){
+  return x&&Number.isInteger(x.tmdb_id)&&typeof x.name==='string'&&(x.status==='quero'||(x.status==='assistida'&&x.watched_month>=1&&x.watched_month<=12&&x.watched_year>=1900&&x.watched_year<=2100));
+}
+async function importBackup(file){
+  let data;try{data=JSON.parse(await file.text())}catch{toast('Arquivo inválido.',true);return}
+  const arr=Array.isArray(data)?data:data&&data.series;
+  if(!Array.isArray(arr)){toast('Arquivo inválido.',true);return}
+  let ok=0,skip=0,bad=0;
+  for(const x of arr){
+    if(!validItem(x)){bad++;continue}
+    if(inLib(x.tmdb_id)){skip++;continue}
+    const it=pick(x);if(it.status==='quero'){it.watched_month=null;it.watched_year=null}
+    it.genres=Array.isArray(it.genres)?it.genres.map(String):[];
+    it.added_at=it.added_at||new Date().toISOString();it.updated_at=new Date().toISOString();
+    try{const s=await store().add(it);lib.unshift(s);ok++}catch(e){if(e.kind==='dup')skip++;else bad++}
+  }
+  render();toast(`${ok} importada${ok===1?'':'s'}${skip?`, ${skip} já existia${skip===1?'':'m'}`:''}${bad?`, ${bad} ignorada${bad===1?'':'s'}`:''}.`);
+}
+const backupJSON=()=>JSON.stringify({app:'My Series Library',exported_at:new Date().toISOString(),series:lib.map(pick)},null,2);
+
+/* ===== Janelas (detalhes, mês/ano, exclusão) ===== */
+let modalOpenId=null,modalBack=null,lastFocus=null;
+function openModal(html,cls=''){
+  if($('#modal').hidden)lastFocus=document.activeElement;
+  const sh=$('#sheet');sh.className='sheet '+cls;sh.innerHTML=html;$('#modal').hidden=false;document.body.style.overflow='hidden';
+  const f=sh.querySelector('select,input,[data-act]:not(.close)')||sh.querySelector('.close');if(f)f.focus({preventScroll:true});
+}
+function closeModal(){
+  $('#modal').hidden=true;$('#sheet').innerHTML='';modalOpenId=null;modalBack=null;document.body.style.overflow='';
+  if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});
+}
+function openDetails(id){
+  const base=getBase(id);if(!base)return;
+  modalOpenId=id;modalBack=null;drawDetails(id,false);
+  const s=inLib(id);
+  if(!s&&base._partial)getDetails(id).then(full=>{
+    const i=S.items.findIndex(r=>r.tmdb_id===id);if(i>=0)S.items[i]=full;
+    if(modalOpenId===id&&$('#sheet .det'))drawDetails(id,true);
+  }).catch(()=>{});
+  if(s&&s.seasons==null)getDetails(id).then(full=>{if(inLib(id))patchSeries(id,{seasons:full.seasons,genres:full.genres,overview:s.overview||full.overview})}).catch(()=>{});
+}
+function drawDetails(id,keepFocus){
+  const s=inLib(id),x=s||resultBase(id);if(!x)return closeModal();
+  modalBack=null;
+  const sh=$('#sheet'),top=sh.scrollTop;
+  const html=`<button class="close" data-act="close" aria-label="Fechar">${ico('x')}</button>
+  <div class="det">
+    <div class="dp">${posterHTML(x,'w500',false)}</div>
+    <div class="dh">
+      <h2 id="dt">${esc(x.name)}</h2>
+      <p class="orig">Título original: ${esc(x.original_name||x.name)}</p>
+      <div class="meta"><span>${x.release_year?`Lançada em ${x.release_year}`:'Ano de lançamento não informado'}</span><span aria-hidden="true">·</span><span>${seasonsTxt(x)}</span></div>
+      ${x.genres&&x.genres.length?`<div class="meta">${genreChips(x.genres)}</div>`:''}
+      ${s&&s.status==='quero'?`<div>${statusChip(s)}</div>`:''}
+    </div>
+    <div class="db">
+      <h3 class="lab">Sinopse</h3>
+      <p class="ov">${x.overview?esc(x.overview):'<em class="muted">Sinopse não disponível no TMDB.</em>'}</p>
+      ${s&&s.status==='assistida'?`<div class="wbox">${ico('calendar')}<div><b>${esc(watchedLabel(s))}</b><span>Quando você assistiu</span></div><button class="btn sm" data-act="watch" data-id="${id}">${ico('edit')}Editar</button></div>`:''}
+      <div class="acts">${actionsHTML(id,true)}</div>
+      ${s?`<p class="src">Na biblioteca desde ${new Date(s.added_at).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}. Dados do TMDB.</p>`:'<p class="src">Dados do TMDB.</p>'}
+    </div>
+  </div>`;
+  if(keepFocus&&!$('#modal').hidden){sh.className='sheet';sh.innerHTML=html;sh.scrollTop=top}else openModal(html);
+  sh.setAttribute('aria-labelledby','dt');
+}
+function watchForm(id){
+  const s=inLib(id),base=getBase(id);if(!base)return;
+  const back=modalOpenId===id?()=>{modalOpenId=id;drawDetails(id,true)}:null;
+  const t=today(),editing=s&&s.status==='assistida';
+  const m0=editing?s.watched_month:t.m,y0=editing?s.watched_year:t.y;
+  const minY=Math.min(base.release_year||1950,y0);
+  const ys=[];for(let y=t.y;y>=minY;y--)ys.push(y);
+  openModal(`<form id="wf"><h2 id="wt">${editing?'Editar quando assistiu':'Quando você assistiu?'}</h2>
+    <p>${esc(base.name)}${base.release_year?` · lançada em ${base.release_year}`:''}</p>
+    <div class="two"><label class="f">Mês<select name="m" class="sel">${MESES.map((n,i)=>`<option value="${i+1}"${i+1===m0?' selected':''}>${n[0].toUpperCase()+n.slice(1)}</option>`).join('')}</select></label>
+    <label class="f">Ano<select name="y" class="sel">${ys.map(y=>`<option${y===y0?' selected':''}>${y}</option>`).join('')}</select></label></div>
+    <p class="hint" style="margin:0 0 16px">Registre o mês e o ano em que você assistiu, não o de lançamento.</p>
+    <p class="ferr" id="wf-err" hidden></p>
+    <div class="row end"><button type="button" class="btn" data-act="${back?'back':'close'}">Cancelar</button><button class="btn green">${ico('check')}Salvar</button></div></form>`,'sm');
+  modalBack=back;
+  $('#sheet').setAttribute('aria-labelledby','wt');
+  $('#wf').onsubmit=async e=>{
+    e.preventDefault();
+    const f=e.target,m=+f.m.value,y=+f.y.value,now=today();
+    if(y>now.y||(y===now.y&&m>now.m)){const er=$('#wf-err');er.textContent='Esse mês ainda não chegou. Escolha um mês até hoje.';er.hidden=false;return}
+    const btn=f.querySelector('button.green');btn.disabled=true;
+    const label=`Assistida em ${MESES[m-1]} de ${y}`;
+    const ok=inLib(id)?await patchSeries(id,{status:'assistida',watched_month:m,watched_year:y},label+'.'):await addSeries(base,'assistida',{m,y});
+    if(!ok){btn.disabled=false;return}
+    if(back)back();else closeModal();
+  };
+}
+function confirmDel(id){
+  const s=inLib(id);if(!s)return;
+  const back=modalOpenId===id?()=>{modalOpenId=id;drawDetails(id,true)}:null;
+  openModal(`<h2 id="ct">Excluir da biblioteca?</h2><p>“${esc(s.name)}” será removida${s.status==='assistida'?', junto com o registro de quando você assistiu':''}. Essa ação não pode ser desfeita.</p>
+  <div class="row end"><button class="btn" data-act="${back?'back':'close'}">Cancelar</button><button class="btn danger" data-act="del-yes" data-id="${id}">${ico('trash')}Excluir</button></div>`,'sm');
+  modalBack=back;$('#sheet').setAttribute('aria-labelledby','ct');
+}
+
+/* ===== Toast ===== */
+let tTimer=0;
+function toast(msg,isErr){const t=$('#toast');t.textContent=msg;t.className='toast'+(isErr?' err':'');t.hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>t.hidden=true,isErr?5200:3200)}
+
+/* ===== Navegação e render ===== */
+const VIEWS=['inicio','buscar','quero','assistidas','todas','config'];
+let view='inicio';
+function route(){
+  if(!$('#modal').hidden)closeModal();
+  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'inicio';
+  $$('.view').forEach(el=>el.hidden=el.id!=='v-'+view);
+  $$('.nav a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  render();window.scrollTo(0,0);
+}
+function render(){
+  const c=$('#sync');
+  c.className='sync'+(user?' on':'');
+  c.innerHTML=user?`${ico('cloud')}<span>Nuvem</span>`:`${ico('sliders')}<span>Ajustes</span>`;
+  c.setAttribute('aria-label',user?'Sincronizado na nuvem. Abrir ajustes':'Abrir ajustes');
+  if(!loaded&&view!=='config'&&view!=='buscar'){$('#home').innerHTML='';return}
+  if(view==='inicio')renderHome();
+  else if(view==='buscar')renderSearch();
+  else if(view==='config')renderConfig();
+  else renderLib(view);
+  if(modalOpenId&&!$('#modal').hidden&&$('#sheet .det'))drawDetails(modalOpenId,true);
+}
+
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');
+  if(!el){if(e.target===$('#modal'))closeModal();return}
+  const act=el.dataset.act,id=el.dataset.id?+el.dataset.id:null;
+  if(act==='open')return openDetails(id);
+  if(act==='close')return closeModal();
+  if(act==='back'){const b=modalBack;return b?b():closeModal()}
+  if(act==='want'){const b=getBase(id);if(!b)return;el.disabled=true;await addSeries(b,'quero');return}
+  if(act==='watch')return watchForm(id);
+  if(act==='to-want')return patchSeries(id,{status:'quero',watched_month:null,watched_year:null},'Movida para Quero assistir.');
+  if(act==='del')return confirmDel(id);
+  if(act==='del-yes'){el.disabled=true;if(await deleteSeries(id))closeModal();else el.disabled=false;return}
+  if(act==='more')return runSearch(S.q,S.y,true);
+  if(act==='retry')return runSearch(S.q,S.y,false);
+  if(act==='reload')return reload();
+  if(act==='clear'){const v=el.dataset.v;filt[v]={...fdef(v),sort:filt[v].sort};ls.set('msl.filters',filt);$$(`[data-lib="${v}"] [data-f]`).forEach(x=>{if(x.dataset.f!=='genre'&&x.dataset.f!=='year')x.value=filt[v][x.dataset.f]});renderLib(v)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden){const b=modalBack;b?b():closeModal()}});
+document.addEventListener('error',e=>{
+  const t=e.target;
+  if(t.tagName==='IMG'&&t.parentElement&&t.parentElement.classList.contains('poster')){const sp=document.createElement('span');sp.className='ph';sp.textContent=(t.alt||'').replace(/^Pôster de /,'');t.replaceWith(sp)}
+},true);
+$$('form[data-search]').forEach(f=>f.addEventListener('submit',onSearchSubmit));
+$$('form[data-search] input[name=y]').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,4)}));
+
+$('#f-tmdb').onsubmit=e=>{e.preventDefault();cfg.tmdb=e.target.k.value.trim();genreMap=null;detCache.clear();saveCfg();$('#t-msg').textContent=cfg.tmdb?'Chave salva.':'Chave removida.';render()};
+$('#t-test').onclick=async()=>{
+  const m=$('#t-msg'),k=$('#f-tmdb').k.value.trim();
+  if(k!==cfg.tmdb){cfg.tmdb=k;genreMap=null;detCache.clear();saveCfg()}
+  m.style.color='';m.textContent='Testando…';
+  try{genreMap=null;await genreList();m.textContent='Conexão com o TMDB funcionando.'}catch(e){m.style.color='var(--wine)';m.textContent=errMsg(e)}
+};
+$('#f-sb').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,m=$('#sb-msg');
+  const u=f.u.value.trim().replace(/\/+$/,'');
+  if(u&&!/^https:\/\/.+/.test(u)){m.style.color='var(--wine)';m.textContent='O endereço deve começar com https://';return}
+  cfg.sbUrl=u;cfg.sbKey=f.k.value.trim();saveCfg();m.style.color='';m.textContent='Conectando…';
+  await initCloud();await reload();
+  m.textContent=!cfg.sbUrl?'Conexão removida.':sb?'Conexão salva.':'Não foi possível conectar.';
+};
+$('#b-dl').onclick=()=>{
+  try{const b=new Blob([backupJSON()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`my-series-library-${new Date().toLocaleDateString('sv')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  catch{toast('Não foi possível baixar aqui. Use “Copiar backup”.',true)}
+};
+$('#b-copy').onclick=async()=>{try{await navigator.clipboard.writeText(backupJSON());toast('Backup copiado.')}catch{toast('Não foi possível copiar neste navegador.',true)}};
+$('#b-imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)};
+
+buildLibUI();
+window.addEventListener('hashchange',route);
+route();
+renderSearch();
+initCloud().then(reload);
+}
+</script>
+</body>
+</html>
